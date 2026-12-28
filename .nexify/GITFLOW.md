@@ -1,0 +1,14 @@
+# GitFlow das esteiras Nexify
+
+Antes de escrever, confira status, raiz e worktrees. Use uma pasta exclusiva por demanda, inclusive para documentação. Retome somente a pasta da própria demanda. Preserve alterações de terceiros, credenciais e processos. Não use reset, stash ou force para liberar a pasta de outro atendimento.
+
+1. Na raiz, execute `git nx-iniciar feature/assunto-a72c18` ou `git nx-iniciar fix/assunto-b629df` com sufixo próprio. Trabalhe no caminho retornado. O ponto de partida é origin/main. Apenas para hotfix solicitado, use `git nx-iniciar hotfix/assunto-a72c18 servico-v1.2.3` com a tag ativa verificada em origin/release.
+2. Confira cada diff e adicione arquivos explicitamente. Só envie a branch da tarefa com autorização e após verificar gatilhos de deploy do repositório. O Router valida código por SHA. Essa validação sozinha não autoriza promoção.
+3. Na tarefa limpa, rode `git nx-validar SHA_COMPLETO`. Teste a cópia local stagging e obtenha aprovação do usuário para a revisão exata. Nunca envie stagging ao remoto. Se houver divergência, preserve a outra tarefa e reconcilie a base antes de testar novamente.
+4. Só após aprovação, execute na tarefa `git nx-integrar SHA_COMPLETO aprovado`. O comando envia a revisão selecionada à main por avanço direto e recusa commits de merge. Revalide se houver mudança de base, SHA ou arquivos. Não publique automaticamente.
+5. A publicação exige autorização separada. Após confirmar pacote, versão ativa e saúde, o operador registra no diretório Git comum, em nexify-flow/health.json, o SHA em sha, a tag em tag, approved e healthy verdadeiros e verifiedAt em milissegundos Unix. Em até cinco minutos, `git nx-publicado SHA_COMPLETO servico-v1.2.3` envia release e a nova tag atomicamente. Se falhar, reconcilie o Git sem repetir a implantação. O registro é uma declaração local do operador.
+6. Só depois de confirmar integração em origin/main e origin/release, saúde e ausência de processos e arquivos pendentes, remova a worktree e a branch locais desta demanda sem forçar. Preserve tags, branches remotas e outras pastas.
+
+O ERP mantém seus comandos nativos. Em outro clone dos demais repositórios, instale com `node /caminho/do/router/backend/scripts/nexify-flow.mjs install` na raiz. Os hooks são locais e não substituem proteção no servidor. Para conferir todas as instalações, use `node backend/scripts/install-flow.mjs fila.sqlite caminhos.json` no Router. O mapa usa nome curto do repositório e caminho absoluto. Acrescente `--install` para instalar. A lista deve coincidir exatamente com o escopo da fila.
+
+O executor isolado usa `node backend/scripts/ci-gitflow-worker.mjs` após compilar o backend. Para conferir sem executar jobs, use `--check`. Valide o fluxo com `bash backend/scripts/test-flow.sh` e `node backend/scripts/test-ci-flow.mjs fila.sqlite`. Os testes usam um remoto descartável e uma fila temporária.
